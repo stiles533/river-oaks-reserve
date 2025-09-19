@@ -1,0 +1,251 @@
+import React, { useState } from 'react';
+
+// River Oaks Reserve - Single-file React + Tailwind luxury resale storefront // Default export is a React component you can drop into a Next.js page or any React app. // Uses Tailwind utility classes (assumes Tailwind is installed).
+
+// Brand config const BRAND = { name: 'River Oaks Reserve', colors: { richBlack: 'rgb(12,12,12)', // use as bg cream: 'rgb(249,244,236)', gold: 'rgb(197,153,81)', muted: 'rgb(102,102,102)' }, taglines: [ 'Authentic Luxury. Curated For You.', 'Timeless Pieces, Thoughtful Pricing.', 'Where Heirlooms Find New Chapters.' ], brandStatement: 'River Oaks Reserve curates authenticated, high-end preloved luxury — offering a discreet, elevated shopping experience for buyers and consignors who expect exceptional service, impeccable condition, and provenance.' };
+
+// Sample product data (placeholder images are Unsplash links; replace with your own) const SAMPLE_PRODUCTS = [ { id: 'chanel-01', title: 'Chanel Classic Flap 25 — Black Lambskin', price: 8200, brand: 'Chanel', condition: 'Excellent', image: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=1200&q=80', auth: true }, { id: 'cartier-01', title: 'Cartier Tank Française — Yellow Gold', price: 6200, brand: 'Cartier', condition: 'Very Good', image: 'https://images.unsplash.com/photo-1519744792095-2f2205e87b6f?w=1200&q=80', auth: true }, { id: 'hermes-01', title: 'Hermès Constance 18 — Ardennes', price: 14500, brand: 'Hermès', condition: 'Excellent', image: 'https://images.unsplash.com/photo-1520975698519-5c4d68f9c2f7?w=1200&q=80', auth: true }, { id: 'louisv-01', title: 'Louis Vuitton Keepall 55 — Monogram', price: 1250, brand: 'Louis Vuitton', condition: 'Good', image: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=1200&q=80', auth: false } ];
+
+function LogoOptionA({ className = 'h-10 w-auto' }) { return ( <svg viewBox="0 0 200 60" className={className} xmlns="http://www.w3.org/2000/svg" aria-hidden> <rect width="200" height="60" rx="6" fill="black" /> <text x="16" y="38" fontFamily="Georgia, serif" fontSize="20" fill="#F9F4EC">River Oaks</text> <text x="16" y="52" fontFamily="Georgia, serif" fontSize="10" fill="#C59951">Reserve</text> </svg> ); }
+
+function LogoOptionB({ className = 'h-10 w-auto' }) { return ( <svg viewBox="0 0 220 60" className={className} xmlns="http://www.w3.org/2000/svg" aria-hidden> <circle cx="24" cy="30" r="18" fill="#C59951" /> <text x="54" y="36" fontFamily="Helvetica, system-ui" fontSize="20" fill="#0C0C0C">River Oaks</text> <text x="54" y="48" fontFamily="Helvetica, system-ui" fontSize="10" fill="#6A6A6A">Reserve</text> </svg> ); }
+
+export default function RiverOaksReserveStore() { const [products] = useState(SAMPLE_PRODUCTS); const [cart, setCart] = useState([]); const [selected, setSelected] = useState(null); const [query, setQuery] = useState(''); const [filterBrand, setFilterBrand] = useState('All');
+
+const brands = Array.from(new Set(products.map((p) => p.brand)));
+
+function addToCart(product) { setCart((c) => [...c, product]); }
+
+function removeFromCart(index) { setCart((c) => c.filter((_, i) => i !== index)); }
+
+const filtered = products.filter((p) => { if (filterBrand !== 'All' && p.brand !== filterBrand) return false; if (query && !p.title.toLowerCase().includes(query.toLowerCase())) return false; return true; });
+
+const total = cart.reduce((s, it) => s + it.price, 0);
+
+return ( <div className="min-h-screen" style={{ background: BRAND.colors.cream }}> <header className="max-w-6xl mx-auto px-6 py-6 flex items-center justify-between"> <div className="flex items-center gap-4"> <div className="hidden sm:block"> <LogoOptionA /> </div> <div className="sm:hidden"> <LogoOptionB /> </div> <div className="ml-2"> <div className="text-xs text-gray-600">Curated • Authenticated • Luxury</div> <div className="text-sm font-medium text-gray-800">River Oaks Reserve</div> </div> </div>
+
+<nav className="flex items-center gap-6">
+      <button className="text-sm">Shop</button>
+      <button className="text-sm">Sell With Us</button>
+      <button className="text-sm">Authentication</button>
+      <div className="relative">
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="border rounded-md px-3 py-1 text-sm"
+          placeholder="Search"
+        />
+      </div>
+      <button
+        onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })}
+        className="flex items-center gap-2"
+        aria-label="view cart"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+          <path d="M3 3h2l.4 2M7 13h10l4-8H5.4" stroke="#0C0C0C" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span className="text-sm">{cart.length}</span>
+      </button>
+    </nav>
+  </header>
+
+  <main className="max-w-6xl mx-auto px-6 py-8">
+    {/* Hero */}
+    <section className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center mb-10">
+      <div>
+        <h1 className="text-4xl font-serif" style={{ color: BRAND.colors.richBlack }}>
+          {BRAND.name}
+        </h1>
+        <p className="mt-4 text-lg" style={{ color: BRAND.colors.muted }}>
+          {BRAND.taglines[0]}
+        </p>
+        <p className="mt-4 max-w-xl">{BRAND.brandStatement}</p>
+
+        <div className="mt-6 flex gap-3">
+          <button className="px-5 py-2 border rounded-md text-sm" style={{ borderColor: BRAND.colors.richBlack }}>
+            Shop Handbags
+          </button>
+          <button className="px-5 py-2 rounded-md text-sm text-white" style={{ background: BRAND.colors.richBlack }}>
+            Sell With Us
+          </button>
+        </div>
+
+        <div className="mt-8 grid grid-cols-3 gap-2 max-w-sm">
+          <div className="text-xs">
+            <div className="font-semibold">Authentication</div>
+            <div className="text-gray-600">All items verified by experts</div>
+          </div>
+          <div className="text-xs">
+            <div className="font-semibold">White-glove Service</div>
+            <div className="text-gray-600">Insured shipping & discreet packaging</div>
+          </div>
+          <div className="text-xs">
+            <div className="font-semibold">Sustainable Luxury</div>
+            <div className="text-gray-600">Extend an item’s lifecycle</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
+          <img src={products[0].image} alt={products[0].title} className="w-full h-80 object-cover" />
+          <div className="p-5">
+            <div className="text-sm text-gray-600">Featured</div>
+            <div className="text-xl font-medium">{products[0].title}</div>
+            <div className="mt-2 text-lg font-semibold">${products[0].price.toLocaleString()}</div>
+            <div className="mt-4 flex gap-3">
+              <button onClick={() => setSelected(products[0])} className="px-4 py-2 border rounded-md">View</button>
+              <button onClick={() => addToCart(products[0])} className="px-4 py-2 rounded-md text-white" style={{ background: BRAND.colors.richBlack }}>
+                Add to cart
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* Shop filters + grid */}
+    <section>
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-3">
+          <label className="text-sm">Brand</label>
+          <select value={filterBrand} onChange={(e) => setFilterBrand(e.target.value)} className="border rounded-md px-3 py-1 text-sm">
+            <option>All</option>
+            {brands.map((b) => (
+              <option key={b}>{b}</option>
+            ))}
+          </select>
+        </div>
+        <div className="text-sm text-gray-600">{filtered.length} items</div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        {filtered.map((p) => (
+          <article key={p.id} className="bg-white rounded-lg overflow-hidden shadow-sm">
+            <div className="relative">
+              <img src={p.image} alt={p.title} className="w-full h-48 object-cover" />
+              {p.auth && (
+                <span className="absolute top-3 left-3 px-2 py-1 text-xs rounded bg-yellow-200 text-yellow-800">Authenticated</span>
+              )}
+            </div>
+            <div className="p-4">
+              <h3 className="font-medium text-sm">{p.title}</h3>
+              <div className="text-xs text-gray-500 mt-1">{p.brand} • {p.condition}</div>
+              <div className="mt-3 flex items-center justify-between">
+                <div className="font-semibold">${p.price.toLocaleString()}</div>
+                <div className="flex gap-2">
+                  <button onClick={() => setSelected(p)} className="text-sm border px-3 py-1 rounded-md">View</button>
+                  <button onClick={() => addToCart(p)} className="text-sm px-3 py-1 rounded-md text-white" style={{ background: BRAND.colors.richBlack }}>
+                    Add
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    {/* Cart preview + checkout */}
+    <section className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="lg:col-span-2 bg-white rounded-lg p-6 shadow-sm">
+        <h3 className="font-semibold">About River Oaks Reserve</h3>
+        <p className="mt-3 text-sm text-gray-700">{BRAND.brandStatement}</p>
+
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <div className="text-xs font-semibold">Authentication</div>
+            <div className="text-sm text-gray-600">Independent experts verify each item.</div>
+          </div>
+          <div>
+            <div className="text-xs font-semibold">Concierge</div>
+            <div className="text-sm text-gray-600">Phone & white-glove shipping available.</div>
+          </div>
+          <div>
+            <div className="text-xs font-semibold">Returns</div>
+            <div className="text-sm text-gray-600">14-day money back guarantee on eligible items.</div>
+          </div>
+        </div>
+      </div>
+
+      <aside className="bg-white rounded-lg p-6 shadow-sm">
+        <h3 className="font-semibold">Your Cart</h3>
+        {cart.length === 0 ? (
+          <div className="mt-4 text-sm text-gray-600">Cart is empty</div>
+        ) : (
+          <div className="mt-4 space-y-3">
+            {cart.map((c, i) => (
+              <div key={i} className="flex items-center justify-between">
+                <div>
+                  <div className="text-sm font-medium">{c.title}</div>
+                  <div className="text-xs text-gray-500">{c.brand}</div>
+                </div>
+                <div className="text-right">
+                  <div className="font-semibold">${c.price.toLocaleString()}</div>
+                  <button onClick={() => removeFromCart(i)} className="text-xs text-red-500">Remove</button>
+                </div>
+              </div>
+            ))}
+
+            <div className="border-t pt-3">
+              <div className="flex items-center justify-between">
+                <div className="text-sm">Total</div>
+                <div className="text-lg font-semibold">${total.toLocaleString()}</div>
+              </div>
+              <button className="mt-3 w-full py-2 rounded-md text-white" style={{ background: BRAND.colors.richBlack }} onClick={() => alert('Proceed to checkout flow (integrate Stripe/Shopify)')}>Checkout</button>
+            </div>
+          </div>
+        )}
+      </aside>
+    </section>
+
+    {/* Footer */}
+    <footer className="mt-12 py-8 text-sm text-gray-600">
+      <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <div className="font-semibold">{BRAND.name}</div>
+          <div className="mt-2">{BRAND.taglines[1]}</div>
+        </div>
+        <div>
+          <div className="font-semibold">Company</div>
+          <ul className="mt-2 space-y-1">
+            <li>About</li>
+            <li>Sell With Us</li>
+            <li>Authentication</li>
+          </ul>
+        </div>
+        <div>
+          <div className="font-semibold">Contact</div>
+          <div className="mt-2">hello@riveroaksreserve.com</div>
+          <div className="mt-1">Houston, TX • White-glove shipping available</div>
+        </div>
+      </div>
+    </footer>
+
+    {/* Product modal */}
+    {selected && (
+      <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-6" onClick={() => setSelected(null)}>
+        <div className="bg-white rounded-lg shadow-lg max-w-3xl w-full overflow-hidden" onClick={(e) => e.stopPropagation()}>
+          <div className="grid grid-cols-1 md:grid-cols-2">
+            <div>
+              <img src={selected.image} alt={selected.title} className="w-full h-96 object-cover" />
+            </div>
+            <div className="p-6">
+              <h2 className="text-2xl font-semibold">{selected.title}</h2>
+              <div className="text-sm text-gray-500 mt-1">{selected.brand} • {selected.condition}</div>
+              <div className="mt-4 text-2xl font-bold">${selected.price.toLocaleString()}</div>
+              <div className="mt-4 text-sm">Condition notes and provenance go here. Include serial numbers, receipts, and authentication details in the CMS for transparency.</div>
+
+              <div className="mt-6 flex gap-3">
+                <button onClick={() => addToCart(selected)} className="px-4 py-2 rounded-md text-white" style={{ background: BRAND.colors.richBlack }}>Add to cart</button>
+                <button onClick={() => alert('Request authentication report (integration)')} className="px-4 py-2 border rounded-md">Request Report</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
+  </main>
+</div>
+
+); }
